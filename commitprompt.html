@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Git Commit Message Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background-color: #f4f4f4;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 1.2em;
+      color: #555;
+      margin-bottom: 20px;
+    }
+    textarea {
+      width: 80%;
+      height: 180px;
+      font-family: monospace;
+      font-size: 1em;
+      padding: 10px;
+      border: 2px solid #ccc;
+      border-radius: 5px;
+      resize: vertical;
+      margin-bottom: 15px;
+    }
+    select, input[type="text"] {
+      padding: 8px;
+      font-size: 1em;
+      margin: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 25px;
+      font-size: 1em;
+      background-color: #007bff;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin: 10px;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .output {
+      margin-top: 25px;
+      text-align: left;
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      width: 80%;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    .output h3 {
+      margin-top: 0;
+      color: #007bff;
+    }
+    .output pre {
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 5px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Git Commit Message Generator</h1>
+  <p>Paste your code diff or description and get a descriptive commit message instantly</p>
+  <textarea id="inputCode" placeholder="Paste your code or diff here..."></textarea>
+  <br />
+  <label for="type">Commit Type:</label>
+  <select id="type">
+    <option value="feat">feat (new feature)</option>
+    <option value="fix">fix (bug fix)</option>
+    <option value="docs">docs (documentation)</option>
+    <option value="style">style (formatting, no code change)</option>
+    <option value="refactor">refactor (code change without feature/bug)</option>
+    <option value="test">test (add/modify tests)</option>
+    <option value="chore">chore (build tasks, configs, etc.)</option>
+  </select>
+  <br />
+  <input type="text" id="scope" placeholder="Scope (optional, e.g. auth, ui)" />
+  <br />
+  <button onclick="generateMessage()">Generate</button>
+  <button onclick="copyMessage()">Copy to Clipboard</button>
+
+  <div class="output" id="outputBox" style="display:none;">
+    <h3>Suggested Commit Message:</h3>
+    <pre id="commitMessage"></pre>
+  </div>
+
+  <script>
+    function generateMessage() {
+      const input = document.getElementById('inputCode').value.trim();
+      const type = document.getElementById('type').value;
+      const scope = document.getElementById('scope').value.trim();
+
+      if (!input) {
+        alert('Please paste your code or diff first!');
+        return;
+      }
+
+      // Basic AI-like summarizer (demo only)
+      let summary = '';
+      if (input.toLowerCase().includes('bug') || input.toLowerCase().includes('error')) {
+        summary = 'fix issue related to code';
+      } else if (input.toLowerCase().includes('add') || input.toLowerCase().includes('implement')) {
+        summary = 'add new functionality';
+      } else if (input.toLowerCase().includes('refactor')) {
+        summary = 'refactor existing code';
+      } else if (input.toLowerCase().includes('doc')) {
+        summary = 'update documentation';
+      } else {
+        summary = 'update code changes';
+      }
+
+      const message = `${type}${scope ? '(' + scope + ')' : ''}: ${summary}`;
+
+      document.getElementById('commitMessage').textContent = message;
+      document.getElementById('outputBox').style.display = 'block';
+    }
+
+    function copyMessage() {
+      const message = document.getElementById('commitMessage').textContent;
+      if (!message) {
+        alert('No commit message to copy!');
+        return;
+      }
+      navigator.clipboard.writeText(message).then(() => {
+        alert('Commit message copied to clipboard!');
+      });
+    }
+  </script>
+</body>
+</html>

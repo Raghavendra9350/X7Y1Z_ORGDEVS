@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Git Commit Analyzer — local</title>
+  <style>
+    body{margin:0;min-height:100vh;background:#0f1724;color:#e6eef6;font-family:Inter,ui-sans-serif;display:flex;justify-content:center;align-items:center;padding:20px}
+    .card{background:#0b1220;padding:20px;border-radius:12px;max-width:800px;width:100%;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    h1{margin-top:0;font-size:22px;color:#7dd3fc}
+    label{display:block;margin-top:12px;font-size:14px;color:#94a3b8}
+    textarea{width:100%;min-height:140px;padding:12px;border-radius:8px;border:none;background:#071029;color:inherit;resize:vertical;margin-top:6px}
+    button{margin-top:12px;padding:10px 16px;border:none;border-radius:8px;cursor:pointer;background:#0369a1;color:white}
+    .result{margin-top:18px;padding:14px;background:#071029;border-radius:8px;white-space:pre-wrap}
+    .issues{color:#fca5a5;margin-top:8px;font-size:14px}
+    .success{color:#86efac;margin-top:8px;font-size:14px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Git Commit Message Analyzer</h1>
+    <label for="commit">Paste your commit message</label>
+    <textarea id="commit" placeholder="e.g. fix: resolve crash when saving large files"></textarea>
+    <button id="analyze">Analyze</button>
+    <div class="result" id="analysis"></div>
+  </div>
+
+  <script>
+    const commitEl = document.getElementById('commit');
+    const analysisEl = document.getElementById('analysis');
+    const analyzeBtn = document.getElementById('analyze');
+
+    function analyzeCommit(msg){
+      const lines = msg.trim().split(/\n/);
+      const subject = lines[0] || '';
+      const body = lines.slice(1).join('\n');
+
+      const issues = [];
+
+      // Rule 1: subject length <= 50
+      if(subject.length > 50) issues.push(`Subject too long (${subject.length} chars). Keep ≤50.`);
+
+      // Rule 2: body line length <= 72
+      body.split(/\n/).forEach((line,i)=>{
+        if(line.length>72) issues.push(`Line ${i+2} in body too long (${line.length} chars). Keep ≤72.`);
+      });
+
+      // Rule 3: imperative mood check
+      const firstWord = subject.split(' ')[0].toLowerCase();
+      if(/(fixed|added|removed|updated|changed|improved|refactored)/.test(firstWord)){
+        issues.push(`Subject may not be imperative. Use base form (e.g. "fix" not "fixed").`);
+      }
+
+      // Rule 4: conventional type check
+      if(!/^(feat|fix|docs|style|refactor|perf|test|chore)(\(|:)/.test(subject)){
+        issues.push(`Subject does not follow conventional commit format.`);
+      }
+
+      return {subject, body, issues};
+    }
+
+    analyzeBtn.addEventListener('click', ()=>{
+      const msg = commitEl.value;
+      if(!msg.trim()){ analysisEl.textContent = 'Please paste a commit message.'; return; }
+      const {subject, body, issues} = analyzeCommit(msg);
+      analysisEl.innerHTML = `<strong>Subject:</strong> ${subject}\n\n<strong>Body:</strong> ${body || '(none)'}`;
+      if(issues.length){
+        analysisEl.innerHTML += `\n\n<div class="issues">Issues found:\n- ${issues.join('\n- ')}</div>`;
+      } else {
+        analysisEl.innerHTML += `\n\n<div class="success">✅ Looks good!</div>`;
+      }
+    });
+  </script>
+</body>
+</html>
